@@ -32,7 +32,7 @@ jobs:
           path: pc/dist/WorkLogAI/
 
   mac:
-    runs-on: macos-14
+    runs-on: macos-latest
     defaults: { run: { working-directory: pc } }
     steps:
       - uses: actions/checkout@v4
