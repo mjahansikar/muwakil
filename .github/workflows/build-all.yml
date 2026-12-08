@@ -1,0 +1,83 @@
+name: Build WorkLog AI apps
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: pc } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build WorkLogAI.exe
+        run: >
+          pyinstaller --noconfirm --windowed --name WorkLogAI
+          --add-data "config.yaml;."
+          --collect-all faster_whisper --collect-all ctranslate2 --collect-all onnxruntime
+          --collect-all av --collect-all uiautomation --collect-submodules comtypes
+          --collect-all _sounddevice_data
+          --hidden-import pystray._win32 --hidden-import pynput.keyboard._win32 --hidden-import pynput.mouse._win32
+          app.py
+      - name: Smoke test (imports only)
+        run: python -c "import app, recorder, reporter; print('ok')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorkLogAI-Windows
+          path: pc/dist/WorkLogAI/
+
+  mac:
+    runs-on: macos-14
+    defaults: { run: { working-directory: pc } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build WorkLogAI.app
+        run: >
+          pyinstaller --noconfirm --windowed --name WorkLogAI
+          --osx-bundle-identifier com.worklog.ai
+          --add-data "config.yaml:."
+          --collect-all faster_whisper --collect-all ctranslate2 --collect-all onnxruntime
+          --collect-all av --collect-all _sounddevice_data
+          --hidden-import pystray._darwin --hidden-import pynput.keyboard._darwin --hidden-import pynput.mouse._darwin
+          app.py
+      - name: Add permissions text, menu-bar only, re-sign
+        run: |
+          P=dist/WorkLogAI.app/Contents/Info.plist
+          plutil -insert NSMicrophoneUsageDescription -string "WorkLog AI turns your speech into text for your daily work report. Audio is never saved." $P
+          plutil -insert LSUIElement -bool true $P
+          codesign --force --deep -s - dist/WorkLogAI.app
+          ditto -c -k --keepParent dist/WorkLogAI.app WorkLogAI-Mac.zip
+      - name: Smoke test (imports only)
+        run: python -c "import app, recorder, reporter; print('ok')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorkLogAI-Mac
+          path: pc/WorkLogAI-Mac.zip
+
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: android } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - name: Build APK
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Rename
+        run: cp app/build/outputs/apk/debug/app-debug.apk WorkLogAI-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorkLogAI-Android
+          path: android/WorkLogAI-Android.apk
