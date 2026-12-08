@@ -1,0 +1,83 @@
+# ============================================================
+#  WorkLog AI - settings  (edit this file, then restart)
+# ============================================================
+
+# Name shown in reports for this machine. Leave empty to use the computer name.
+# Use e.g. "Office-PC" on the desktop and "Laptop" on the laptop.
+device_name: ""
+
+# Shared folder that ALL your devices sync (OneDrive is easiest).
+# Every PC / Mac / laptop writes its logs here; the daily report merges them.
+# AUTO = finds OneDrive by itself on Windows and Mac and uses OneDrive/WorkLog.
+# Or write a full path, e.g. "C:/Users/me/OneDrive/WorkLog" or "~/Library/CloudStorage/OneDrive-Personal/WorkLog"
+data_dir: "AUTO"
+
+# Reads the TEXT of the active window directly (Windows UI Automation).
+# No screenshots, no images - text only. Password fields are always skipped.
+screen_text:
+  enabled: true
+  read_every_seconds: 1       # active window text is read every second
+  max_seconds_per_read: 0.7   # stop reading a huge window after this long (keeps PC fast)
+  max_chars: 6000             # max text kept from one window
+  min_text_change: 0.15       # ignore text that is >85% the same as last time
+
+audio:
+  enabled_on_start: true      # microphone ON by default
+  chunk_seconds: 30           # transcribe in 30-second pieces
+  silence_threshold: 0.006    # skip chunks quieter than this
+  whisper_model: "base"       # tiny / base / small / medium  (bigger = better but slower)
+  language: null              # null = auto-detect (English, Arabic, Hindi, Urdu...)
+
+app:
+  autostart: true             # start WorkLog AI when you log in (installed app only)
+  port: 47321                 # local settings page: http://127.0.0.1:47321
+
+hotkeys:
+  toggle_mic: "<ctrl>+<alt>+m"   # mic on/off (one beep = on, two beeps = off)
+  pause_all:  "<ctrl>+<alt>+p"   # pause/resume everything (screen + mic)
+
+privacy:
+  # Windows in these apps are NEVER read (personal stuff).
+  # Windows: process name (whatsapp.exe).  Mac: app name as shown in the Dock (whatsapp).
+  exclude_apps:
+    - whatsapp
+    - telegram
+    - messages
+    - photos
+    - facetime
+    - keychain access
+    - passwords
+    - 1password 7
+    - whatsapp.exe
+    - whatsapp.root.exe
+    - telegram.exe
+    - keepass.exe
+    - 1password.exe
+    - bitwarden.exe
+  # Windows whose title contains any of these words are NEVER read.
+  exclude_title_keywords:
+    - password
+    - bank
+    - netflix
+    - youtube
+    - instagram
+    - facebook
+    - incognito
+    - inprivate
+  keep_raw_logs_days: 14      # raw screen/voice text is deleted after this; reports are kept
+
+report:
+  build_reports_here: false   # true on ONE device only - it writes the reports for all your devices
+  time: "23:30"               # when the nightly report is built
+  api_key: ""                 # Anthropic API key (needed only on the device that builds reports)
+  model: "claude-sonnet-5-5"
+  max_input_chars: 150000     # the day's log is trimmed to this size before sending
+  # Describe your job so the AI keeps ONLY job-related work and drops personal activity.
+  my_role: |
+    I am Mohammed Jahangir, IT Support Specialist at the Supreme Council for Family Affairs, Sharjah, UAE.
+    Job-related work includes: user support tickets and helpdesk, Active Directory / Microsoft 365 administration,
+    network and firewall work (FortiGate, Palo Alto, Cisco switching, wireless, CUCM / IP phones),
+    servers and backups, IT projects, vendor and procurement work, IT documentation and reports,
+    work meetings and calls, and technical learning for my role (CCNA, security, Senior Network Engineer goal).
+    Personal work (family chats, shopping, personal banking, social media, entertainment, my side businesses)
+    is NOT job-related and must be left out.

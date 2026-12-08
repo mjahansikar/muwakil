@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">WorkLog AI</string>
+    <string name="a11y_label">WorkLog AI - read screen text</string>
+    <string name="a11y_desc">Reads the text shown in your work apps (no screenshots, no images) and saves it as a text log for your daily work report. Password fields and the apps you exclude are never read.</string>
+</resources>
